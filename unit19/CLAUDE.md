@@ -5,6 +5,7 @@
 ## Pages
 - `learn.html` (`u19-learn`).
 - `zoo.html`, `zoo.js` (`u19-zoo`): Zoo: hear an animal and find it, say one with 隻 or 條 (`Measures.round`), answer 會唔會 about an animal, find the one that can fly or climb, find someone's zodiac animal from 我屬猴, count the animals in a pen, build sentences.
+- `characters.html`, `characters.js` (`u19-characters`): Animal Characters. See and hear an animal, then choose its name in characters from two or four options. The last level gives 10 seconds.
 - `tones.html`, `say.html`; `sheet.html`, `write.html`: writes 羊兔虎.
 
 ## Words

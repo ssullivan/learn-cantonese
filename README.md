@@ -51,6 +51,7 @@ The course has 21 units, each building on the ones before (the roadmap is in CLA
 ### More topics
 - **Unit 19 · 動物 Animals**: farm animals, pets and the zoo; 隻 or 條; what they can do with 會 (雀仔會飛); and all twelve animals of the zodiac (我屬馬).
   - *Zoo*: find the animal, count it with 隻 or 條, say whether it can fly or climb, and find someone's zodiac animal.
+  - *Animal Characters*: see an animal, hear its name and choose the matching characters.
 - **Unit 20 · 生果同菜 Fruit & Vegetables**: fruit and vegetables at the 街市, their measure words (一條香蕉, 一粒提子, 一棵菜心), buying by the catty (幾多錢一斤呀？ 我要斤半), and 啲 for "some".
   - *Wet Market*: sort fruit from vegetables, read the price signs, weigh out catties, and work out what it comes to.
   - *Read It*: read the characters and tap the fruit or vegetable, or pick the characters for a picture, beside look-alikes (橙 or 橙色?).
