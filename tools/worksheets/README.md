@@ -38,3 +38,51 @@ lessons, checks font glyphs, validates the ordering prompts against site
 examples, renders every page, checks for margin and text collisions and
 compares the target IDs with the site dictionary. Review printed spacing
 after layout changes.
+
+## Automatic publication
+
+Push the course changes to main as usual. Pull requests run a read-only preview.
+The Check workflow regenerates the complete edition when the resolved vocabulary,
+writing models, unit list, titles, exercise sources, generator, lockfile or font
+change. It reuses the previous edition for unrelated changes. The pinned build
+uses Node 22.23.2, uv 0.12.1 and Python 3.14.6.
+
+Add a numbered unit and its bilingual homepage card in course order. Include
+dictionary entries and the normal lesson data. CI adds the worksheet card and
+PDF. A unit without authored exercises gets vocabulary writing and recall
+practice. Review the automatic exercises, then add matching unit numbers to
+both activities.txt and choices.txt to supply curated material. The generator
+retains reviewed work and adds pages for large vocabulary sets. A change
+that invalidates a reviewed exercise needs a content edit before publication.
+
+To preview the complete update, use a disposable checkout and run
+
+    python3 tools/worksheets/edition.py prepare --force
+    node tools/check.mjs
+    python3 tools/worksheets/test_edition.py
+
+The preview updates generated files and links locally. Leave publication of
+the edition manifest, student PDFs and release links to Actions. The teacher
+key and coverage data are available from the standalone build above.
+
+### Operations
+
+- Pages uses GitHub Actions. The repository variable WORKSHEET_PUBLISH must
+  be true to publish. Set it to false to pause publication while retaining
+  read-only checks. The main publishing job needs contents write access and
+  the deployment job needs Pages write access and OIDC.
+- Every edition has a release tag derived from its inputs. The workflow
+  checks the two uploaded student assets before publishing, commits the
+  individual PDFs, counts, links and edition.json to main, then deploys
+  that exact tree. Pull main before starting more work after a course edit.
+- To retry, run Check on main from the Actions tab. Select force to rebuild
+  missing assets or test reproducibility. Reruns reuse a matching release.
+  A hash mismatch stops publication. Inspect the failing unit or release
+  before retrying. Never overwrite a published edition.
+- The live worksheet-revision.txt file records the deployed Git commit.
+  If verification fails, the workflow attempts to restore the previous
+  revision when available. For manual recovery run Check on main with
+  restore set to a full previous main commit SHA. This redeploys the site
+  without changing branch history. Fix main before the next normal push.
+- Run python3 tools/worksheets/edition.py verify from a synced checkout
+  to compare live links and downloads with the committed manifest.

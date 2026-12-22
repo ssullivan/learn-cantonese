@@ -37,6 +37,7 @@ jobs:
           version: 0.12.1
           enable-cache: false
       - run: python3 tools/worksheets/edition.py prepare
+      - run: python3 tools/worksheets/test_edition.py
       - run: node tools/check.mjs
 
   publish:
@@ -69,6 +70,7 @@ jobs:
           else
             python3 tools/worksheets/edition.py prepare
           fi
+          python3 tools/worksheets/test_edition.py
           node tools/check.mjs
       - name: Publish checked downloads and update tracked student PDFs
         id: release
