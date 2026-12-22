@@ -3,3 +3,7 @@
 .env.*
 *.env
 node_modules/
+
+# Publish only the individual student worksheets with the site.
+/summer-worksheets/*
+!/summer-worksheets/unit-*.pdf

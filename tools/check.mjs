@@ -56,6 +56,7 @@
  *     stroke files;
  *     a unit that teaches writing has sheet.html (shared/sheet.js) and
  *     write.html (shared/write.js), with cards for them on its page
+ *   - each unit page offers its own Summer Worksheet PDF once
  *   - sitemap.xml lists every page but the review pages (--fix writes it)
  *   - every tools/*.test.mjs passes
  *   - no file git would commit (tracked, or untracked and not ignored,
@@ -136,6 +137,15 @@ for (const html of files.filter(f => f.endsWith('.html'))) {
   const icon = relative(dirname(html), join(ROOT, 'favicon.svg'));
   if (!src.includes(`<link rel="icon" href="${icon}" type="image/svg+xml">`)) bad(html, `link the favicon: <link rel="icon" href="${icon}" type="image/svg+xml">`);
   const page = relative(ROOT, html), unit = page.match(/^unit(\d+)\/(?!index\.html$)/);
+  const chapter = page.match(/^unit(\d+)\/index\.html$/);
+  if (chapter) {
+    const prefix = `../summer-worksheets/unit-${chapter[1].padStart(2, '0')}-`;
+    const links = src.match(/<a\s[^>]*\bhref="\.\.\/summer-worksheets\/[^"]*"[^>]*>/g) ?? [];
+    if (links.length !== 1 || !links[0].includes(`href="${prefix}`) ||
+        !/\.pdf"/.test(links[0]) || !/\sdownload[\s=>]/.test(links[0])) {
+      bad(html, `expected one Summer Worksheet download for ${prefix}*.pdf`);
+    }
+  }
   const back = unit ? `<a class="back" href="./">← Unit ${unit[1]}</a>` : `<a class="back" href="../">← All units</a>`;
   if (page !== 'index.html' && !src.includes(back)) bad(html, `link back with ${back}`);
   const out = src.replace(/\b(href|src)="([^"]*)"/g, (whole, attr, url) => {
