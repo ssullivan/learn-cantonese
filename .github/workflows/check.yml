@@ -26,13 +26,13 @@ jobs:
     if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request' || vars.WORKSHEET_PUBLISH != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.23.2
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: 0.12.1
           enable-cache: false
@@ -49,13 +49,13 @@ jobs:
       previous: ${{ steps.package.outputs.previous }}
       revision: ${{ steps.package.outputs.revision }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.23.2
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: 0.12.1
           enable-cache: false
@@ -87,7 +87,7 @@ jobs:
           if [[ "$previous" =~ ^[0-9a-f]{40}$ ]]; then echo "previous=$previous" >> "$GITHUB_OUTPUT"; fi
           echo "revision=$REVISION" >> "$GITHUB_OUTPUT"
           echo "ready=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.package.outputs.ready == 'true'
         with:
           path: ${{ runner.temp }}/site
@@ -104,11 +104,11 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.publish.outputs.revision }}
           persist-credentials: false
-      - uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: pages
       - name: Verify live links and hashes
         id: verify
@@ -125,12 +125,12 @@ jobs:
         run: |
           git fetch --no-tags https://github.com/ssullivan/learn-cantonese.git main --unshallow
           bash tools/worksheets/stage.sh "$PREVIOUS" "$RUNNER_TEMP/previous"
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: failure() && steps.verify.outcome == 'failure' && needs.publish.outputs.previous != ''
         with:
           name: previous-site
           path: ${{ runner.temp }}/previous
-      - uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         if: failure() && steps.verify.outcome == 'failure' && needs.publish.outputs.previous != ''
         with:
           artifact_name: previous-site
