@@ -56,7 +56,7 @@
  *     stroke files;
  *     a unit that teaches writing has sheet.html (shared/sheet.js) and
  *     write.html (shared/write.js), with cards for them on its page
- *   - each unit page offers its own Summer Worksheet PDF once
+ *   - each unit page offers its own Worksheet PDF once
  *   - sitemap.xml lists every page but the review pages (--fix writes it)
  *   - every tools/*.test.mjs passes
  *   - no file git would commit (tracked, or untracked and not ignored,
@@ -143,7 +143,7 @@ for (const html of files.filter(f => f.endsWith('.html'))) {
     const links = src.match(/<a\s[^>]*\bhref="\.\.\/summer-worksheets\/[^"]*"[^>]*>/g) ?? [];
     if (links.length !== 1 || !links[0].includes(`href="${prefix}`) ||
         !/\.pdf"/.test(links[0]) || !/\sdownload[\s=>]/.test(links[0])) {
-      bad(html, `expected one Summer Worksheet download for ${prefix}*.pdf`);
+      bad(html, `expected one Worksheet download for ${prefix}*.pdf`);
     }
   }
   const back = unit ? `<a class="back" href="./">← Unit ${unit[1]}</a>` : `<a class="back" href="../">← All units</a>`;

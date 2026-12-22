@@ -1,4 +1,4 @@
-# Summer worksheets
+# Worksheets
 
 From the repository root, run the following with Node and uv installed.
 Use the [Noto Sans HK variable TrueType font](https://github.com/google/fonts/tree/main/ofl/notosanshk) and keep its OFL license with any redistributed font file.
@@ -11,7 +11,7 @@ To preview specific units, append numbers such as `1 4 20`. This writes to
 `summer-worksheets/pilots/` so a preview does not replace the full key.
 
 The full build produces four US Letter pages per unit, a ZIP of the individual
-PDFs, a combined student PDF, a separate teacher key and a CSV that maps each
+PDFs, a combined student PDF, a combined teacher key, individual PDFs in `answer-keys/` and a CSV that maps each
 dictionary ID to its student question. Print at actual size. For duplex
 printing use long-edge binding.
 

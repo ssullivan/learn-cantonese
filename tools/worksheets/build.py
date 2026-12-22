@@ -86,7 +86,7 @@ def heading(y, label, desc):
 
 
 def page(k):
-    put(46, 44, f'暑期練習    SUMMER WORKSHEET     /     {n:02}', 11, bold=True)
+    put(46, 44, f'練習紙    WORKSHEET     /     {n:02}', 11, bold=True)
     put(566, 44, f'{zh}    {title}', 12, 273, 'right', True)
     line(46, 55, 566, weight=1.2)
     line(46, 735, 566)
@@ -196,7 +196,7 @@ def student():
         put(x+40, yy, w, 21)
         line(x+85, yy+2, x+182)
     heading(568, '寫字練習', 'Trace the grey character, then write it on your own.')
-    for i, ch in enumerate(unit['write'][:3]):
+    for i, ch in enumerate(tracing):
         y = 588+i*46
         for j in range(10):
             x = 76+j*46
@@ -231,12 +231,21 @@ def student():
         line(46+j*173, 391, 46+j*173, 547)
     for j in range(7):
         line(46, 391+j*26, 565)
-    heading(583, '八、會話', 'Answer aloud in Cantonese. Write your reply if you like.')
-    for i, (prompt, reply) in enumerate(talk):
-        yy = 621+i*42
-        put(49, yy, f'{i+1}.', 11)
-        put(80, yy, prompt, 13.5, 225)
-        line(319, yy+3, 565)
+    heading(574, '八、會話', 'Practice in Cantonese')
+    for i, (prompt, syllables, english, _) in enumerate(talk):
+        y = 602+i*50
+        put(49, y, f'{i+1}.', 11)
+        # Reserve a column for each character and its full tone-numbered reading.
+        widths = [max(26, pdfmetrics.stringWidth(jp, 'HK', 10)+5) for jp in syllables]
+        assert sum(widths) <= 298, (n, prompt)
+        x = 70
+        for ch, jp, width in zip(prompt, syllables, widths):
+            put(x+width/2, y, ch, 16, width, 'center')
+            put(x+width/2, y+15, jp, 10, width, 'center', grey=.24)
+            x += width
+        if prompt.endswith('？'):
+            put(x-3, y, '？', 15)
+        put(386, y+6, english, 11, 180)
     c.showPage()
 
 
@@ -244,7 +253,7 @@ def teacher():
     key.bookmarkPage(unit['unit'])
     key.addOutlineEntry(title, unit['unit'])
     put(46, 47, f'{n:02}    {zh}    {title}', 17, 365, bold=True)
-    put(566, 47, 'TEACHER KEY', 12, 135, 'right', True)
+    put(566, 47, 'WORKSHEET KEY', 12, 135, 'right', True)
     line(46, 60, 566)
     heading(88, '一、配對', 'English lines in order   /   Write the number shown before each word.')
     half = (len(answers)+1)//2
@@ -260,7 +269,7 @@ def teacher():
         (553, '五、部首', [w+' → '+r for w, r in radicals]),
         (591, '六、排列', [''.join(p) for p, _ in order]),
         (655, '七、分類', ['、'.join(items) for _, items in groups]),
-        (696, '八、會話', [reply for _, reply in talk])]:
+        (696, '八、會話', [row[-1] for row in talk])]:
         line(46, y-17, 566, grey=.65)
         put(46, y, label, 11, bold=True)
         cols = min(len(vals), 3) if y != 591 and y != 553 else (2 if y == 591 else 4)
@@ -268,8 +277,45 @@ def teacher():
             cols = 6
         for i, val in enumerate(vals):
             put(116+450/cols*(i%cols), y+23*(i//cols), f'{i+1}.  {val}', 11.5, 450/cols-5)
-    put(46, 738, 'Accept other valid word orders and natural spoken replies. Section 8 gives sample answers.', 10)
+    put(46, 724, 'Writing practice    '+ '    '.join(tracing), 11)
+    put(46, 748, 'Practice in Cantonese   /   Read the phrases aloud. Accept other natural replies to questions.', 10)
     c.showPage()
+
+
+# Questions composed for these worksheets that have no whole-phrase entry.
+QUESTIONS = {
+    '你要幾多個橙呀？': ('nei5 jiu3 gei2 do1 go3 caang2 aa3', 'How many oranges would you like?'),
+    '你要乜嘢呀？': ('nei5 jiu3 mat1 je5 aa3', 'What would you like?'),
+    '你同邊個住呀？': ('nei5 tung4 bin1 go3 zyu6 aa3', 'Who do you live with?'),
+    '你點去呀？': ('nei5 dim2 heoi3 aa3', 'How will you get there?'),
+    '你戴唔戴眼鏡呀？': ('nei5 daai3 m4 daai3 ngaan5 geng2 aa3', 'Do you wear glasses?'),
+    '你同佢一樣高嗎？': ('nei5 tung4 keoi5 jat1 joeng6 gou1 maa3', 'Are you both the same height?'),
+    '你要幾多斤香蕉呀？': ('nei5 jiu3 gei2 do1 gan1 hoeng1 ziu1 aa3', 'How many catties of bananas?'),
+}
+TRANSLATIONS = {
+    '十四': 'Fourteen', '四十': 'Forty', '幾多個？': 'How many? (2)',
+    '呢個係乜嘢呀？': 'What is this? (an apple)',
+    '邊個快啲呀？': 'Which is faster, a plane or a bus?',
+    '佢係邊個呀？': 'Who is that?',
+    '你有幾多個兄弟姊妹呀？': 'How many siblings do you have?',
+    '你覺得點呀？': 'How do you feel?',
+    '唔該加水': 'More water, please.', '唔該埋單': 'The bill, please.',
+    '對唔住': 'I’m sorry.',
+}
+
+
+def practice_row(pair, examples):
+    prompt, reply = pair.split('/')
+    if prompt in QUESTIONS:
+        reading, english = QUESTIONS[prompt]
+    else:
+        entry = examples[prompt]
+        reading = entry['jyutping']
+        english = TRANSLATIONS.get(prompt, entry['english'])
+    syllables = reading.split()
+    assert len(syllables) == len(prompt.removesuffix('？')), prompt
+    assert all(re.fullmatch('[a-z]+[1-6]', jp) for jp in syllables), reading
+    return prompt, syllables, english[0].upper()+english[1:], reply
 
 
 def prepare():
@@ -287,7 +333,10 @@ def prepare():
         hint = ex[''.join(parts)]['english'] if n != 1 else ('1 → 3' if i_tone(parts[0]) == '1' else '4 → 6')
         order.append((parts, hint))
     groups = [(s.rsplit(' ', 3)[0], s.rsplit(' ', 3)[1:]) for s in cats.split('|')]
-    talk = [x.split('/') for x in a.split('|')]
+    global tracing
+    tracing = '菜心果' if n == 20 else unit['write'][:3]
+    examples = {x['hanzi']: x for lesson in data[:n] for x in lesson['examples']}
+    talk = [practice_row(x, examples) for x in a.split('|')]
     assert [len(x) for x in (pairs, gaps, radicals, order, groups, talk)] == [6, 6, 4, 4, 3, 3]
     words = list(unit['words'])
     extra = {4:'零 八 十 十二 十四 四十 一百零一 第三 兩個 一千零一', 18:'好多 唔啱 一歲 飛機最快 我比你高'}
@@ -302,7 +351,7 @@ def prepare():
                     for x in choices[n-1].splitlines()]
     assert len(readings) == 5
     known = set(''.join(x['hanzi'] for v in data[:n] for x in v['examples']))
-    practice = p + g + o + cats + a + choices[n-1] + ''.join(w for w, _ in radicals)
+    practice = tracing + p + g + o + cats + a + choices[n-1] + ''.join(w for w, _ in radicals)
     assert not set(re.findall('[一-鿿]', practice)) - known, (n, set(re.findall('[一-鿿]', practice)) - known)
 
 
@@ -331,7 +380,7 @@ if len(sys.argv) > 2:
     OUT = OUT / 'pilots'
     OUT.mkdir(exist_ok=True)
 keyfile = OUT / 'teacher-key.pdf'
-key = canvas(keyfile, 'Summer Worksheets | Teacher Key')
+key = canvas(keyfile, 'Worksheets | Teacher Key')
 for n, unit in enumerate(data, 1):
     zh, title = titles[n-1]
     title = html.unescape(title)
@@ -341,7 +390,7 @@ for n, unit in enumerate(data, 1):
     prepare()
     slug = re.sub('[^a-z]+', '-', title.lower().replace('&', 'and'))
     path = OUT / f'unit-{n:02}-{slug}.pdf'
-    c = canvas(path, f'Summer Worksheet {n:02} | {title}')
+    c = canvas(path, f'Worksheet {n:02} | {title}')
     student()
     c.save()
     verify(path, 4)
@@ -350,6 +399,16 @@ for n, unit in enumerate(data, 1):
     teacher()
 key.save()
 verify(keyfile, len(files))
+keydir = OUT / 'answer-keys'
+keydir.mkdir(exist_ok=True)
+with pymupdf.open(keyfile) as full:
+    for i, path in enumerate(files):
+        single = keydir / (path.stem + '-answer-key.pdf')
+        with pymupdf.open() as part:
+            part.insert_pdf(full, from_page=i, to_page=i)
+            part.set_metadata({'title': full.get_toc()[i][1]+' | Worksheet Key', 'author': 'Learn Cantonese'})
+            part.save(single, garbage=4, deflate=True)
+        verify(single, 1)
 if len(files) == len(data):
     required = {w['id'] for u in data for w in u['words']}
     tested = [row[1] for row in coverage if row[-1]=='target']
@@ -365,6 +424,7 @@ if len(files) == len(data):
         for path in files:
             with pymupdf.open(path) as part:
                 combined.insert_pdf(part)
+        combined.set_metadata({'title': 'Worksheets | Learn Cantonese'})
         combined.set_toc([[1, html.unescape(t), i*4+1] for i, (_, t) in enumerate(titles)])
         combined.save(OUT / 'all-student-worksheets.pdf', garbage=4, deflate=True)
     verify(OUT / 'all-student-worksheets.pdf', 4*len(files))
