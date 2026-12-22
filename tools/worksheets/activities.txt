@@ -1,0 +1,168 @@
+# Each block contains pairs, gap fills (answer in brackets), radicals, word order, categories, oral prompts with model replies.
+1 Sounds & Tones
+詩/si1 苦/fu2 瞓/fan3 時/si4 婦/fu5 份/fan6
+si[1] 詩 · poem|si[5] 市 · market|fu[3] 富 · rich|fu[6] 父 · father|fan[2] 粉 · powder|fan[4] 墳 · grave
+詩言 魚魚 雞隹 車車
+詩/史/試 時/市/事 夫/苦/富 墳/憤/份
+si 詩 史 試|fu 夫 苦 富|fan 分 粉 瞓
+Say “fish”. /魚|Say “water”. /水|Say “Hong Kong”. /香港
+
+2 Greetings
+你/好 早/晨 拜/拜 再/見 多/謝 唔/該
+[早]晨 Good morning|好耐[冇]見 Long time no see|食咗飯[未]呀？ Have you eaten yet?|唔使[客]氣 You're welcome|對唔[住] Sorry|冇[問]題 No problem
+你人 好女 唔口 謝言
+好耐/冇/見 食咗/飯/未呀？ 唔/使/客氣 你/好/嗎？
+Hello 你好 早晨 好耐冇見|Farewell 拜拜 再見 早唞|Thanks 唔該 唔該晒 多謝
+你好嗎？/幾好|食咗飯未呀？/食咗喇|對唔住/唔緊要
+
+3 Me & You
+老/師 學/生 朋/友 香/港人 英/文 乜/嘢
+[我]係學生 I am a student|佢[哋]唔係英國人 They aren't British|我[叫]阿明 My name is Ah Ming|佢係[邊]個呀？ Who is that?|我識[講]廣東話 I can speak Cantonese|我[都]係香港人 I'm from Hong Kong too
+你人 叫口 講言 學子
+我/係/學生 佢/係/老師 我哋/係/朋友 我/識講/廣東話
+Singular pronouns 我 你 佢|Plural pronouns 我哋 你哋 佢哋|Roles 老師 學生 朋友
+你叫乜嘢名呀？/我叫阿明|你係學生嗎？/係呀|你識唔識講英文呀？/識少少
+
+4 Numbers
+十四/14 四十/40 二十/20 十二/12 一百/100 一千/1000
+[十]四 14|[四]十 40|一百[零]一 101|[兩]個 Two items|[第]三 Third|一[萬] 10,000
+個人 多夕 千十 第竹
+一/百/一/十 三/十/二 四/十/二 三/千/零/八
+Under 10 二 四 八|10 to 99 十二 十四 四十|100 or more 一百 一千 一萬
+Say 14./十四|Say 40./四十|幾多個？ (2)/兩個
+
+5 Measure Words
+蘋/果 飛/機 蛋/糕 筷/子 一隻/貓 一本/書
+一[隻]狗 A dog|兩[本]書 Two books|一[張]紙 A sheet of paper|一[枝]筆 A pen|一[架]飛機 A plane|一[對]鞋 A pair of shoes
+狗犬 花艸 杯木 紙糸
+我/有/兩隻貓 佢/有/一架車 我/有/三本書 我哋/有/兩杯茶
+Animals 貓 狗 牛|Food 蘋果 飯 蛋糕|Classifiers 隻 張 架
+你有幾多隻狗呀？/我有兩隻狗|你有幾多本書呀？/我有三本書|呢個係乜嘢呀？ (apple)/呢個係蘋果
+
+6 Money & Shopping
+雞/蛋 西/瓜 麵/包 一件/衫 一杯/茶 一條/魚
+三[蚊] Three dollars|五[毫] Fifty cents|三蚊[半] $3.50|呢個好[貴] This is expensive|我[買]呢個 I'll buy this one|唔使[找] Keep the change
+錢金 蚊虫 橙木 找手
+呢個/幾多/錢呀？ 我/要/兩個橙 呢件衫/唔/貴 嗰個/好/平
+Money 錢 蚊 毫|Food 橙 麵包 雞蛋|Actions 買 賣 找
+呢個幾多錢呀？/三蚊半|平啲得唔得呀？/得|你要幾多個橙呀？/我要兩個橙
+
+7 Dim Sum
+蝦/餃 燒/賣 腸/粉 鳳/爪 春/卷 蛋/撻
+一[籠]蝦餃 A basket of shrimp dumplings|一[碟]腸粉 A plate of rice rolls|一[碗]粥 A bowl of congee|兩[籠]燒賣 Two baskets of siu mai|一[碟]炒飯 A plate of fried rice|一[杯]茶 A cup of tea
+蝦虫 粉米 炒火 碗石
+我/要/兩籠/蝦餃 我/要/一碗/粥 唔該/加/水 唔該/埋/單
+Buns 叉燒包 流沙包 菠蘿包|Tableware 碗 碟 杯|Cooking 蒸 煎炸 焗
+你要乜嘢呀？/我要一碗粥|Ask for more water./唔該加水|Ask for the bill./唔該埋單
+
+8 Cha Chaan Teng
+奶/茶 咖/啡 鴛/鴦 多/士 堂/食 拎/走
+一[杯]凍奶茶 An iced milk tea|一[碗]餐蛋麵 A bowl of noodles with meat and egg|一[個]菠蘿油 A pineapple bun with butter|我唔要[冰] No ice for me|[少]甜 Less sweet|凍飲[加]兩蚊 Cold drinks cost $2 extra
+奶女 冰冫 油水 飲食
+我/要/一杯/凍奶茶 我/唔要/冰 我/要/拎走 呢杯奶茶/好/飲
+Drinks 奶茶 咖啡 鴛鴦|Food 通粉 多士 菠蘿油|Changes 走 少 加
+你飲乜嘢呀？/我要一杯凍奶茶|凍定熱呀？/凍，唔該|堂食定拎走呀？/我要拎走
+
+9 Time & Dates
+星/期 朝/早 夜/晚 而/家 返/工 食/飯
+三[點]半 3:30|五[月]三號 May 3|星期[五] Friday|[琴]日 Yesterday|[聽]日 Tomorrow|[舊]年 Last year
+點黑 飯食 聽耳 期月
+而家/幾點/呀？ 我/九點鐘/返工 今日/星期/五 我哋/聽日/飲茶
+Days 琴日 今日 聽日|Years 舊年 今年 出年|Time of day 朝早 下晝 夜晚
+而家幾點呀？/而家三點半|今日星期幾呀？/今日星期五|你幾點食飯呀？/我七點鐘食飯
+
+10 Family
+屋/企 家/姐 細/佬 爸/爸 媽/媽 兄弟/姊妹
+我[嘅]書 My book|我[同]屋企人住 I live with my family|我個仔三[歲] My son is three|爸爸嘅爸爸係[爺]爺 Dad's dad|媽媽嘅媽媽係[婆]婆 Mum's mum|我有兩[個]家姐 I have two older sisters
+媽女 爸父 仔人 家宀
+佢/係/我媽媽 我/有/兩個家姐 我個仔/三/歲 我/同屋企人/住
+Siblings 哥哥 家姐 細妹|Grandparents 爺爺 嫲嫲 婆婆|Children 仔 女 仔女
+佢係邊個呀？/佢係我媽媽|你有幾多個兄弟姊妹呀？/我有兩個家姐|你同邊個住呀？/我同屋企人住
+
+11 Getting Around
+港/鐵 巴/士 電/車 銀/行 公/園 機/場
+我[搭]巴士去機場 I take the bus to the airport|我[喺]銀行 I'm at the bank|直行轉[左] Go straight and turn left|超市喺[前]面 The supermarket is ahead|[行]路去公園 Walk to the park|好[近] Very near
+港水 銀金 機木 園囗
+我/搭巴士/去機場 我/行路/去公園 銀行/喺/對面 超市/喺/前面
+Transport 港鐵 巴士 電車|Places 銀行 酒店 醫院|Directions 左邊 右邊 前面
+你去邊度呀？/我去機場|你點去呀？/我搭巴士去|遠唔遠呀？/好近
+
+12 Colours & Clothes
+顏/色 外/套 眼/鏡 一頂/帽 打/扮 一條/裙
+一[件]衫 A shirt|一[條]褲 A pair of trousers|一[對]鞋 A pair of shoes|一[頂]帽 A hat|一[副]眼鏡 A pair of glasses|一[件]外套 A coat
+紅糸 眼目 鏡金 帽巾
+佢/著/紅色嘅衫 我/戴/黑色嘅帽 呢條裙/好/靚 我/唔著/外套
+Colours 紅色 藍色 白色|Clothes 衫 外套 裙|Classifiers 頂 副 件
+你件衫係乜嘢顏色呀？/我件衫係藍色嘅|你戴唔戴眼鏡呀？/我戴眼鏡|呢件外套幾多錢呀？/一百蚊
+
+13 Weather
+太/陽 行/雷 大/風 季/節 陰/天 天文/台
+聽日[會]落雨 It will rain tomorrow|[太]熱喇 It's too hot|落[雨]喇 It's raining now|出太[陽]喇 The sun is out|帶[遮]啦 Bring an umbrella|香港[夏]天好熱 Summer is hot in Hong Kong
+雪雨 晴日 涼水 風風
+今日/好/熱 聽日/會/落雨 琴日/好/大風 香港/夏天/好熱
+Seasons 春天 夏天 冬天|Sky 太陽 雲 雪|Temperature 暖 涼 熱
+今日天氣點呀？/今日好熱|今日幾多度呀？/今日三十二度|聽日會唔會落雨呀？/聽日會落雨
+
+14 Body & Health
+身/體 耳/仔 喉/嚨 背/脊 醫/生 感/冒
+我[頭]痛 My head hurts|我[冇]發燒 I don't have a fever|我感冒[咗] I've caught a cold|我[未]食藥 I haven't taken medicine yet|多啲[休]息 Get more rest|早啲好[返]啦 Get well soon
+眼目 咳口 痛疒 藥艸
+我個頭/好/痛 我/冇/發燒 我/未/食藥 我/要去/醫院
+Body parts 眼 手 腳|Symptoms 咳 發燒 頭痛|Counting 日 次 粒
+你邊度痛呀？/我頭痛|你有冇發燒呀？/我冇發燒|你食咗藥未呀？/我未食藥
+
+15 Daily Routine
+起/身 刷/牙 洗/面 食/早餐 睇/電視 瞓/覺
+我食[緊]早餐 I'm eating breakfast|我去[過]香港 I've been to Hong Kong|食飯之[前] Before eating|返工之[後] After work|我[先]起身 First I get up|然[後]刷牙 Then I brush my teeth
+洗水 做人 睇目 飯食
+我/通常/七點鐘/起身 我/食緊/早餐 佢/瞓緊/覺 我/未去過/香港
+Meals 早餐 晏 晚飯|Actions 刷 洗 煮|Sequence 先 然後 之後
+你通常幾點起身呀？/我通常七點鐘起身|你而家做緊乜嘢呀？/我食緊早餐|你有冇去過香港呀？/我去過香港
+
+16 Likes & Hobbies
+游/水 行/山 踢/波 跳/舞 踩/單車 影/相
+我[鍾]意睇戲 I like watching films|我[想]去行山 I want to go hiking|佢唔[識]跳舞 They don't know how to dance|我[會]游水 I can swim|一[齊]去唱K Go to karaoke together|我[未]行過山 I've never been hiking
+唱口 游水 相目 想心
+我/好鍾意/睇戲 佢/鍾意/打機 我/想去/行山 佢/唔識/跳舞
+Music 唱K 聽歌 唱歌|Sports 游水 踢波 踩單車|Things 相 單車 戲
+你有乜嘢興趣呀？/我鍾意睇戲|你得閒做乜嘢呀？/我得閒鍾意聽歌|你想做乜嘢呀？/我想去行山
+
+17 Feelings
+開/心 興/奮 緊/張 眼/瞓 肚/餓 頸/渴
+我覺[得]好攰 I feel tired|我[驚]狗 I'm scared of dogs|佢好傷[心] They are sad|你點[解]咁嬲呀？ Why are you so angry?|因[為]我聽日考試 Because I have an exam tomorrow|今日好[悶] Today is boring
+情心 瞓目 渴水 試言
+我/覺得/好攰 佢/好/傷心 你/點解/咁嬲呀？ 因為/我/聽日/考試
+Emotions 開心 嬲 驚|Body signals 肚餓 頸渴 眼瞓|Particles 喎 囉 嘛
+你今日心情點呀？/我今日心情好好|你覺得點呀？/我覺得好攰|你點解唔開心呀？/因為我聽日考試
+
+18 Comparing
+大/細 高/矮 快/慢 平/貴 熱/凍 近/遠
+我[比]你高 I'm taller than you|飛機[最]快 The plane is fastest|我同佢一[樣]高 We're equally tall|差唔[多] About the same|呢個平[啲] This one is cheaper|[啱]唔啱呀？ Is that right?
+快心 細糸 樣木 啱口
+今日/比/琴日/熱 我/比/你/高 呢個/平/啲 我/同佢/一樣高
+Size 大 細 大啲|Height 高 矮 一樣高|Speed 快 慢 最快
+邊個快啲呀？ (plane or bus)/飛機快啲|你同佢一樣高嗎？/我比佢高|啱唔啱呀？/啱
+
+19 Animals
+老/鼠 兔/仔 馬/騮 熊/貓 動物/園 爬/樹
+一[隻]老虎 One tiger|我[屬]鼠 I was born in the Year of the Rat|雀仔會[飛] Birds can fly|動物園[有]熊貓 There are pandas at the zoo|馬[比]豬快 Horses are faster than pigs|我最[鍾]意熊貓 I like pandas best
+猴犬 樹木 園囗 蛇虫
+動物園/有/熊貓 我/想去/動物園 老虎/比/貓/大 馬/比/豬/快
+Two characters 熊貓 雀仔 兔仔|One character 鼠 虎 猴|Three characters 動物園 一隻貓 一隻狗
+你最鍾意乜嘢動物呀？/我最鍾意熊貓|雀仔會唔會飛呀？/會|你屬乜嘢呀？/我屬鼠
+
+20 Fruit & Vegetables
+香/蕉 提/子 芒/果 菠/蘿 番/茄 菜/心
+一[條]香蕉 A banana|一[粒]提子 A grape|一[個]芒果 A mango|一[棵]白菜 A head of bok choy|一[條]紅蘿蔔 A carrot|一[粒]士多啤梨 A strawberry
+蕉艸 提手 梨木 酸酉
+我/去街市/買菜 呢啲芒果/好/甜 呢啲橙/好/酸 我/最鍾意/食芒果
+Fruit 香蕉 提子 芒果|Vegetables 菜心 白菜 紅蘿蔔|Classifiers 棵 粒 條
+香蕉幾多錢一斤呀？/六蚊一斤|你要幾多斤香蕉呀？/我要兩斤香蕉|一共幾多錢呀？/一共十二蚊
+
+21 Kitchen Appliances
+雪/櫃 微波/爐 電飯/煲 洗碗/機 廚/房 分/鐘
+一[部]雪櫃 A fridge|一[個]水煲 A kettle|一[部]洗碗機 A dishwasher|一[個]電飯煲 A rice cooker|一[部]微波爐 A microwave|一[個]多士爐 A toaster
+櫃木 爐火 洗水 鐘金
+雪櫃/壞/咗 我屋企/冇/焗爐 廚房/有冇/洗碗機呀？ 你/用唔用/微波爐呀？
+Appliances 雪櫃 焗爐 水煲|Cooking 叮 煲 炒|Time 幾耐 分鐘 一分鐘
+用乜嘢叮熱啲飯呀？/用微波爐|廚房有冇洗碗機呀？/有|你用唔用微波爐呀？/我用微波爐
