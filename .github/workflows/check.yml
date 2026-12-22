@@ -1,16 +1,136 @@
-# Runs the site checks (tools/check.mjs: links, stamps, vocab ↔ audio ↔ art,
-# stroke files, tests) on every push and pull request. No keys here, so the
-# key scan is skipped; the pre-commit hook (.githooks/) runs it locally.
 name: Check
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even when worksheet inputs are unchanged
+        type: boolean
+        default: false
+      restore:
+        description: Redeploy a previous main commit (full SHA, optional)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   check:
+    # Before cutover, run a full preview on main too.
+    if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request' || vars.WORKSHEET_PUBLISH != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 22
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.2
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: 0.12.1
+          enable-cache: false
+      - run: python3 tools/worksheets/edition.py prepare
       - run: node tools/check.mjs
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORKSHEET_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      ready: ${{ steps.package.outputs.ready }}
+      previous: ${{ steps.package.outputs.previous }}
+      revision: ${{ steps.package.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.2
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: 0.12.1
+          enable-cache: false
+      - name: Build and validate the candidate
+        if: inputs.restore == ''
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [[ "$FORCE" == true ]]; then
+            python3 tools/worksheets/edition.py prepare --force
+          else
+            python3 tools/worksheets/edition.py prepare
+          fi
+          node tools/check.mjs
+      - name: Publish checked downloads and update tracked student PDFs
+        id: release
+        if: inputs.restore == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/worksheets/edition.py publish
+      - name: Package the exact site revision
+        id: package
+        if: steps.release.outputs.ready == 'true' || inputs.restore != ''
+        env:
+          REVISION: ${{ inputs.restore || steps.release.outputs.revision }}
+        run: |
+          bash tools/worksheets/stage.sh "$REVISION" "$RUNNER_TEMP/site"
+          previous=$(curl -fsSL --retry 2 "https://ssullivan.github.io/learn-cantonese/worksheet-revision.txt?run=$GITHUB_RUN_ID" || true)
+          if [[ "$previous" =~ ^[0-9a-f]{40}$ ]]; then echo "previous=$previous" >> "$GITHUB_OUTPUT"; fi
+          echo "revision=$REVISION" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.package.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.publish.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/deploy-pages@v5
+        id: pages
+      - name: Verify live links and hashes
+        id: verify
+        run: |
+          if test -f tools/worksheets/edition.json; then
+            python3 tools/worksheets/edition.py verify
+          else
+            curl -fsSL https://ssullivan.github.io/learn-cantonese/ > /dev/null
+          fi
+      - name: Prepare previous site after failed verification
+        if: failure() && steps.verify.outcome == 'failure' && needs.publish.outputs.previous != ''
+        env:
+          PREVIOUS: ${{ needs.publish.outputs.previous }}
+        run: |
+          git fetch --no-tags https://github.com/ssullivan/learn-cantonese.git main --unshallow
+          bash tools/worksheets/stage.sh "$PREVIOUS" "$RUNNER_TEMP/previous"
+      - uses: actions/upload-pages-artifact@v5
+        if: failure() && steps.verify.outcome == 'failure' && needs.publish.outputs.previous != ''
+        with:
+          name: previous-site
+          path: ${{ runner.temp }}/previous
+      - uses: actions/deploy-pages@v5
+        if: failure() && steps.verify.outcome == 'failure' && needs.publish.outputs.previous != ''
+        with:
+          artifact_name: previous-site

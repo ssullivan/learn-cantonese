@@ -7,3 +7,4 @@ node_modules/
 # Publish only the individual student worksheets with the site.
 /summer-worksheets/*
 !/summer-worksheets/unit-*.pdf
+/tools/worksheets/__pycache__/

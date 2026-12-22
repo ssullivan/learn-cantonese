@@ -1,11 +1,11 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.14,<3.15"
 # dependencies = ["reportlab>=4.2", "fonttools>=4.50", "pymupdf>=1.24"]
 # ///
 """Run with uv run tools/worksheets/build.py /path/to/NotoSansHK.ttf."""
 import csv
-import html
 import json
+import os
 import random
 import re
 import subprocess
@@ -22,16 +22,25 @@ from reportlab.pdfgen.canvas import Canvas
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OUT = ROOT / 'summer-worksheets'
+OUT = Path(os.environ.get('WORKSHEET_OUTPUT', ROOT / 'summer-worksheets'))
 OUT.mkdir(exist_ok=True)
 data = json.loads(subprocess.check_output(['node', HERE / 'source.mjs']))
-titles = re.findall(r'<h2><span class="hanzi" lang="zh-HK">([^<]+)</span> (.*?)</h2>',
-                    (ROOT / 'index.html').read_text())
-blocks = (HERE / 'activities.txt').read_text().split('\n', 1)[1].strip().split('\n\n')
-assert len(data) == len(blocks) == len(titles)
-choices = re.split(r'\n[0-9]+\n', (HERE / 'choices.txt').read_text().strip())
-assert len(choices) == len(data)
-font = TTFont(sys.argv[1])
+titles = [(u['zh'], u['title']) for u in data]
+
+
+def by_unit(records):
+    result = {}
+    for record in records:
+        number = int(record.split()[0])
+        assert number not in result and 1 <= number <= len(data), record.splitlines()[0]
+        result[number] = record
+    return result
+
+
+blocks = by_unit((HERE / 'activities.txt').read_text().split('\n', 1)[1].strip().split('\n\n'))
+choices = by_unit(re.split(r'\n(?=\d+(?:\n| Jyutping))', (HERE / 'choices.txt').read_text().strip()))
+assert blocks.keys() == choices.keys(), 'Provide both activities and choices for each curated unit'
+font = TTFont(sys.argv[1], recalcTimestamp=False)
 glyphs = font.getBestCmap()
 if 'fvar' in font:
     from io import BytesIO
@@ -91,15 +100,16 @@ def page(k):
     line(46, 55, 566, weight=1.2)
     line(46, 735, 566)
     put(46, 753, 'LEARN CANTONESE     /     廣東話', 9.5)
-    put(566, 753, f'Unit {n:02}      •      {k} / 4', 10, 120, 'right')
+    put(566, 753, f'Unit {n:02}      •      {k} / {page_count}', 10, 120, 'right')
 
 
 def shuffled(items):
     result = list(items)
-    while True:
+    for _ in range(100):
         rng.shuffle(result)
         if all(a != b for a, b in zip(result, items)):
             return result
+    raise ValueError(f"Unit {n}: cannot shuffle {items}")
 
 
 def bank(y, options):
@@ -117,7 +127,7 @@ def match(group, start, y, step):
         yy = y+j*step
         put(49, yy, f'{idx}.', 11)
         word = item['hanzi']
-        if word == '畫':
+        if sum(w['hanzi'] == word for w in words) > 1:
             word += '   '+item['jyutping']
         put(83, yy, word, 15, 134)
         line(224, yy+2, 266)
@@ -320,8 +330,9 @@ def practice_row(pair, examples):
 
 def prepare():
     global pairs, gaps, radicals, order, groups, talk, words, split, answers, readings
-    header, p, g, r, o, cats, a = blocks[n-1].splitlines()
-    assert header == f'{n} {title}' and unit['unit'] == f'unit{n}', (header, title)
+    header, p, g, r, o, cats, a = blocks[n].splitlines()
+    if header != f'{n} {title}':
+        print(f'Unit {n} renamed from {header} to {title}. Review the activity heading.')
     pairs = [x.split('/') for x in p.split()]
     assert all(len(set(col)) == 6 for col in zip(*pairs)), pairs
     gaps = [re.fullmatch(r'(.*?)\[(.)\](.*?) (.+)', x).groups() for x in g.split('|')]
@@ -338,9 +349,10 @@ def prepare():
     examples = {x['hanzi']: x for lesson in data[:n] for x in lesson['examples']}
     talk = [practice_row(x, examples) for x in a.split('|')]
     assert [len(x) for x in (pairs, gaps, radicals, order, groups, talk)] == [6, 6, 4, 4, 3, 3]
-    words = list(unit['words'])
+    words = list(unit['words'][:32])
     extra = {4:'零 八 十 十二 十四 四十 一百零一 第三 兩個 一千零一', 18:'好多 唔啱 一歲 飛機最快 我比你高'}
     words.extend(ex[x] for x in extra.get(n, '').split())
+    words = words[:32]
     split = 16 if 20 < len(words) < 26 else min(len(words), 20)
     answers = []
     if n == 1:
@@ -348,10 +360,10 @@ def prepare():
                     for w, alt in zip('史墳牛雞車', '試分魚街水')]
     else:
         readings = [re.fullmatch(r'(.*?)\[(.*?)/(.*?)\](.*?) (.+)', x).groups()
-                    for x in choices[n-1].splitlines()]
+                    for x in choices[n].splitlines()[1:]]
     assert len(readings) == 5
     known = set(''.join(x['hanzi'] for v in data[:n] for x in v['examples']))
-    practice = tracing + p + g + o + cats + a + choices[n-1] + ''.join(w for w, _ in radicals)
+    practice = tracing + p + g + o + cats + a + choices[n] + ''.join(w for w, _ in radicals)
     assert not set(re.findall('[一-鿿]', practice)) - known, (n, set(re.findall('[一-鿿]', practice)) - known)
 
 
@@ -376,42 +388,124 @@ def verify(path, count):
             page.get_pixmap(matrix=pymupdf.Matrix(.7, .7))
 
 
+def practice_pages(rows, offset):
+    """Generate self-contained practice from dictionary data, without invented translations."""
+    for start in range(0, len(rows), 8):
+        batch = rows[start:start+8]
+        number = offset + start//8 + 1
+        page(number)
+        heading(90, '讀寫練習', 'Read aloud, copy the word, then cover the left side and write it again.')
+        put(47, 121, 'Word and reading', 11, bold=True)
+        put(304, 121, 'Copy', 11, bold=True)
+        put(447, 121, 'From memory', 11, bold=True)
+        for i, row in enumerate(batch):
+            y = 156 + 72*i
+            put(47, y, f'{start+i+1}.', 11)
+            put(76, y, row['hanzi'], 16, 210)
+            put(76, y+19, row['jyutping'], 11, 210)
+            put(76, y+36, row['english'], 11, 210)
+            for x in (304, 447):
+                line(x, y+23, x+119)
+            coverage.append((n, row['id'], row['hanzi'], row['jyutping'], number, start+i+1, 'target'))
+        c.showPage()
+
+
+def recall_pages(rows, offset):
+    """For short units, supplement writing with closed-book recall and pronunciation."""
+    for k in range(offset+1, 5):
+        page(k)
+        prompt, answer = [('english', 'hanzi'), ('hanzi', 'jyutping'), ('jyutping', 'english')][k-2]
+        label = {'english':'English meaning', 'hanzi':'Chinese word', 'jyutping':'Jyutping with tones'}
+        heading(90, '溫習', 'Write the '+label[answer]+'. Check your work against the practice pages.')
+        # Homophones and repeated translations need a second cue.
+        for i, row in enumerate(rng.sample(rows, len(rows))):
+            y = 137+i*min(60, 561/max(1, len(rows)-1))
+            put(47, y, f'{i+1}.', 11)
+            cue = row[prompt]
+            if sum(r[prompt] == cue for r in rows) > 1:
+                other = next(key for key in ('hanzi','english','jyutping') if key not in (prompt, answer))
+                cue += '  '+row[other]
+            put(79, y, cue, 13, 235)
+            line(331, y+2, 562)
+        c.showPage()
+
+
+def practice_key(rows, first):
+    if first:
+        key.bookmarkPage(unit['unit'])
+        key.addOutlineEntry(title, unit['unit'])
+    for start in range(0, len(rows), 25):
+        put(46, 47, f'{n:02}    {zh}    {title}', 17, 365, bold=True)
+        heading(87, '溫習', 'Vocabulary reference for writing and recall. Accept equivalent meanings.')
+        for i, row in enumerate(rows[start:start+25]):
+            y = 119+i*24
+            put(47, y, f'{start+i+1}.', 10)
+            put(77, y, row['hanzi'], 12, 108)
+            put(192, y, row['jyutping'], 11, 152)
+            put(350, y, row['english'], 11, 216)
+        c.showPage()
+
+
 if len(sys.argv) > 2:
     OUT = OUT / 'pilots'
     OUT.mkdir(exist_ok=True)
 keyfile = OUT / 'teacher-key.pdf'
 key = canvas(keyfile, 'Worksheets | Teacher Key')
+starts, key_starts, key_count = [], [], 0
 for n, unit in enumerate(data, 1):
     zh, title = titles[n-1]
-    title = html.unescape(title)
     if len(sys.argv) > 2 and str(n) not in sys.argv[2:]:
         continue
     rng = random.Random(n)
-    prepare()
+    print(f'Building Unit {n}: {title}', flush=True)
+    assert unit['words'], f'Unit {n}: no dictionary targets'
+    curated = n in blocks
+    if curated:
+        prepare()
+        assert len(words) >= 4, f'Unit {n}: too few entries for curated matching'
+        assert len({w['english'] for w in words}) == len(words), f'Unit {n}: duplicate matching meanings'
+    else:
+        for field in ('hanzi', 'jyutping', 'english'):
+            if any(not w.get(field) for w in unit['words']):
+                raise ValueError(f'Unit {n}: missing {field}')
+        print(f'::notice::Unit {n} uses automatic vocabulary exercises. Review before adding curated activities.')
+    additional = unit['words'][32:] if curated else unit['words']
+    practice_count = (len(additional)+7)//8
+    page_count = 4+practice_count if curated else max(4, practice_count)
+    starts.append((title, page_count))
+    key_starts.append(key_count)
+    key_count += int(curated) + (len(additional)+24)//25
     slug = re.sub('[^a-z]+', '-', title.lower().replace('&', 'and'))
     path = OUT / f'unit-{n:02}-{slug}.pdf'
     c = canvas(path, f'Worksheet {n:02} | {title}')
-    student()
+    if curated:
+        student()
+    practice_pages(additional, 4 if curated else 0)
+    if not curated:
+        recall_pages(additional, practice_count)
     c.save()
-    verify(path, 4)
+    verify(path, page_count)
     files.append(path)
     c = key
-    teacher()
+    if curated:
+        teacher()
+    practice_key(additional, not curated)
 key.save()
-verify(keyfile, len(files))
+verify(keyfile, key_count)
+key_starts.append(key_count)
 keydir = OUT / 'answer-keys'
 keydir.mkdir(exist_ok=True)
 with pymupdf.open(keyfile) as full:
     for i, path in enumerate(files):
         single = keydir / (path.stem + '-answer-key.pdf')
         with pymupdf.open() as part:
-            part.insert_pdf(full, from_page=i, to_page=i)
+            part.insert_pdf(full, from_page=key_starts[i], to_page=key_starts[i+1]-1)
             part.set_metadata({'title': full.get_toc()[i][1]+' | Worksheet Key', 'author': 'Learn Cantonese'})
-            part.save(single, garbage=4, deflate=True)
-        verify(single, 1)
+            part.save(single, garbage=4, deflate=True, no_new_id=True)
+        verify(single, key_starts[i+1]-key_starts[i])
 if len(files) == len(data):
-    required = {w['id'] for u in data for w in u['words']}
-    tested = [row[1] for row in coverage if row[-1]=='target']
+    required = [(i,w['id']) for i,u in enumerate(data,1) for w in u['words']]
+    tested = [row[:2] for row in coverage if row[-1]=='target']
     assert sorted(tested) == sorted(required)
     with (OUT / 'coverage.csv').open('w', encoding='utf-8-sig') as f:
         writer = csv.writer(f, lineterminator='\n')
@@ -419,14 +513,24 @@ if len(files) == len(data):
         writer.writerows(coverage)
     with zipfile.ZipFile(OUT / 'student-worksheets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         for path in files:
-            archive.write(path, path.name)
+            archive.writestr(zipfile.ZipInfo(path.name), path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
     with pymupdf.open() as combined:
-        for path in files:
+        toc = []
+        for path, (label, count) in zip(files, starts):
+            toc.append([1, label, len(combined)+1])
             with pymupdf.open(path) as part:
                 combined.insert_pdf(part)
         combined.set_metadata({'title': 'Worksheets | Learn Cantonese'})
-        combined.set_toc([[1, html.unescape(t), i*4+1] for i, (_, t) in enumerate(titles)])
-        combined.save(OUT / 'all-student-worksheets.pdf', garbage=4, deflate=True)
-    verify(OUT / 'all-student-worksheets.pdf', 4*len(files))
+        combined.set_toc(toc)
+        combined.save(OUT / 'all-student-worksheets.pdf', garbage=4, deflate=True, no_new_id=True)
+    verify(OUT / 'all-student-worksheets.pdf', sum(count for _, count in starts))
+    with pymupdf.open(OUT / 'all-student-worksheets.pdf') as book, zipfile.ZipFile(OUT / 'student-worksheets.zip') as archive:
+        assert book.get_toc() == toc and archive.namelist() == [p.name for p in files]
+        for path, (_, _, start) in zip(files, toc):
+            assert archive.read(path.name) == path.read_bytes()
+            with pymupdf.open(path) as chapter:
+                for i, page in enumerate(chapter):
+                    assert page.get_pixmap().digest == book[start-1+i].get_pixmap().digest
+    (OUT / 'pages.json').write_text(json.dumps(dict(zip([p.name for p in files], [count for _,count in starts]))))
     print(len(required), 'dictionary targets checked')
 print(len(files), 'units rendered and verified')

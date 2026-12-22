@@ -138,7 +138,10 @@ for (const html of files.filter(f => f.endsWith('.html'))) {
   if (!src.includes(`<link rel="icon" href="${icon}" type="image/svg+xml">`)) bad(html, `link the favicon: <link rel="icon" href="${icon}" type="image/svg+xml">`);
   const page = relative(ROOT, html), unit = page.match(/^unit(\d+)\/(?!index\.html$)/);
   const chapter = page.match(/^unit(\d+)\/index\.html$/);
-  if (chapter) {
+  // A new chapter gets its first PDF and card in CI, before the strict check.
+  if (chapter && !(process.argv.includes('--pending-worksheets') &&
+      !src.includes('../summer-worksheets/') &&
+      !files.some(f => relative(ROOT, f).startsWith('summer-worksheets/unit-' + chapter[1].padStart(2, '0') + '-')))) {
     const prefix = `../summer-worksheets/unit-${chapter[1].padStart(2, '0')}-`;
     const links = src.match(/<a\s[^>]*\bhref="\.\.\/summer-worksheets\/[^"]*"[^>]*>/g) ?? [];
     if (links.length !== 1 || !links[0].includes(`href="${prefix}`) ||
