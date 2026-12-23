@@ -48,8 +48,8 @@ change. It reuses the previous edition for unrelated changes. The pinned build
 uses Node 22.23.2, uv 0.12.1 and Python 3.14.6.
 
 Add a numbered unit and its bilingual homepage card in course order. Include
-dictionary entries and the normal lesson data. CI adds the worksheet card and
-PDF. A unit without authored exercises gets vocabulary writing and recall
+dictionary entries and the normal lesson data. CI adds the worksheet card, the individual worksheet and answer key PDFs,
+and the corresponding row in `worksheets/index.html`. A unit without authored exercises gets vocabulary writing and recall
 practice. Review the automatic exercises, then add matching unit numbers to
 both activities.txt and choices.txt to supply curated material. The generator
 retains reviewed work and adds pages for large vocabulary sets. A change
@@ -62,8 +62,9 @@ To preview the complete update, use a disposable checkout and run
     python3 tools/worksheets/test_edition.py
 
 The preview updates generated files and links locally. Leave publication of
-the edition manifest, student PDFs and release links to Actions. The teacher
-key and coverage data are available from the standalone build above.
+the edition manifest, individual PDFs, directory and release links to Actions.
+The two release bundles contain student worksheets only. The combined teacher
+key and coverage data stay local to the standalone build above.
 
 ### Operations
 

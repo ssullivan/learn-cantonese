@@ -72,7 +72,7 @@ jobs:
           fi
           python3 tools/worksheets/test_edition.py
           node tools/check.mjs
-      - name: Publish checked downloads and update tracked student PDFs
+      - name: Publish checked downloads and update individual worksheets and answer keys
         id: release
         if: inputs.restore == ''
         env:

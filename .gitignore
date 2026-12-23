@@ -4,7 +4,10 @@
 *.env
 node_modules/
 
-# Publish only the individual student worksheets with the site.
+# Publish only individual worksheets and answer keys with the site.
 /summer-worksheets/*
 !/summer-worksheets/unit-*.pdf
+!/summer-worksheets/answer-keys/
+/summer-worksheets/answer-keys/*
+!/summer-worksheets/answer-keys/unit-*-answer-key.pdf
 /tools/worksheets/__pycache__/

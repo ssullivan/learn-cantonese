@@ -48,10 +48,28 @@ class Publication(unittest.TestCase):
     def test_unrelated_edit_reuses_edition(self):
         (self.root / 'unit-01-test.pdf').write_bytes(b'practice')
         self.record['units']['unit-01-test.pdf'] = e.digest(b'practice')
+        key = self.root / e.answer('unit-01-test.pdf')
+        key.parent.mkdir()
+        key.write_bytes(b'answers')
+        self.record['keys'] = {e.answer('unit-01-test.pdf'): e.digest(b'answers')}
         e.MANIFEST.write_text(json.dumps(self.record))
         with patch.object(e, 'inputs', return_value='abc'), patch.object(e, 'update_links') as links:
             e.prepare(False)
             links.assert_called_once_with(self.record)
+
+    def test_directory_matches_public_files(self):
+        manifest = json.loads((e.HERE / 'edition.json').read_text())
+        folder = e.ROOT / 'summer-worksheets'
+        self.assertEqual(e.key_hashes(folder), manifest['keys'])
+        self.assertEqual(set(manifest['keys']), {e.answer(f) for f in manifest['units']})
+        page = (e.ROOT / 'worksheets/index.html').read_text()
+        self.assertNotIn('teacher-key.pdf', page)
+        rows = page.split('<tbody>')[1].split('</tbody>')[0].split('<tr>')[1:]
+        self.assertEqual(len(rows), len(manifest['units']))
+        for i, (row, name) in enumerate(zip(rows, manifest['units']), 1):
+            self.assertIn(f'href="../unit{i}/"', row)
+            for pdf in (name, e.answer(name)):
+                self.assertIn(f'href="../summer-worksheets/{pdf}" download', row)
 
     def test_retries_stale_download(self):
         with patch.object(e, 'fetch', side_effect=[b'old', b'new']), patch.object(e.time, 'sleep'):

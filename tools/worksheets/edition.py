@@ -1,5 +1,6 @@
 """Prepare an edition locally or publish the checked site from GitHub Actions."""
 import hashlib
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -43,11 +44,22 @@ def inputs():
     return digest(json.dumps([data, versions], sort_keys=True).encode())
 
 
+def answer(name):
+    return 'answer-keys/' + Path(name).stem + '-answer-key.pdf'
+
+
+def key_hashes(folder):
+    return {str(p.relative_to(folder)): digest(p.read_bytes())
+            for p in sorted((folder / 'answer-keys').glob('unit-*-answer-key.pdf'))}
+
+
 def prepare(force):
     fingerprint = inputs()
     previous = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     current = {p.name: digest(p.read_bytes()) for p in PDF.glob('unit-*.pdf')}
-    if not force and previous.get('inputs') == fingerprint and previous['units'] == current:
+    keys = key_hashes(PDF)
+    if (not force and previous.get('inputs') == fingerprint and previous['units'] == current
+            and previous.get('keys') == keys and set(keys) == {answer(f) for f in current}):
         print('Worksheet inputs and PDFs unchanged. Reusing', previous['tag'])
         update_links(previous)
         return
@@ -66,14 +78,19 @@ def prepare(force):
             'tag': 'worksheets-' + fingerprint[:16],
             'pages': pages,
             'units': {f: digest((folder / f).read_bytes()) for f in pages},
+            'keys': key_hashes(folder),
             'assets': {f: digest((folder / f).read_bytes()) for f in ASSETS},
         }
-        if previous.get('inputs') == fingerprint and previous != record:
+        if set(record['keys']) != {answer(f) for f in pages}:
+            raise ValueError('Expected exactly one answer key per worksheet')
+        if (previous.get('inputs') == fingerprint
+                and {'keys': record['keys'], **previous} != record):
             raise ValueError('Non-reproducible rebuild. Inspect the toolchain before publishing.')
         PDF.mkdir(exist_ok=True)
-        for name in [*pages, *ASSETS]:
+        (PDF / 'answer-keys').mkdir(exist_ok=True)
+        for name in [*pages, *record['keys'], *ASSETS]:
             shutil.copyfile(folder / name, PDF / name)
-        for name in current.keys() - pages.keys():
+        for name in (current.keys() - pages.keys()) | (keys.keys() - record['keys'].keys()):
             (PDF / name).unlink()
         update_links(record)
         MANIFEST.write_text(json.dumps(record, indent=2) + '\n')
@@ -91,11 +108,24 @@ def update_links(record):
     home = ROOT / 'index.html'
     text = home.read_text()
     text = re.sub(r'\d+ units\b', f'{len(pages)} units', text)
+    bundles = []
     for name, label in zip(ASSETS, [f'PDF ({sum(pages.values())} pages)', f'ZIP ({len(pages)} PDFs)']):
+        url = RELEASES + record['tag'] + '/' + name
+        bundles.append(f'    <a class="btn" href="{url}">Download {label}</a>')
         text = replace_one(re.escape(RELEASES) + r'[^/"]+/' + re.escape(name) + r'">Download [^<]+',
-                           RELEASES + record['tag'] + '/' + name + '">Download ' + label, text)
+                           url + '">Download ' + label, text)
     home.write_text(text)
-    for i, (name, count) in enumerate(pages.items(), 1):
+    rows = []
+    units = json.loads(run('node', HERE / 'source.mjs'))
+    for i, ((name, count), unit) in enumerate(zip(pages.items(), units, strict=True), 1):
+        if not name.startswith(f'unit-{i:02}-') or answer(name) not in record['keys']:
+            raise ValueError(f'Incorrect worksheet or missing answer key for unit {i}')
+        rows.append(f'''      <tr>
+        <td>{i}</td>
+        <th scope="row"><a href="../unit{i}/"><span class="hanzi" lang="zh-HK">{escape(unit['zh'])}</span> {escape(unit['title'])}</a></th>
+        <td><a class="btn primary" href="../summer-worksheets/{name}" download aria-label="Download PDF for Unit {i} worksheet"><span class="detail">Download</span> PDF</a></td>
+        <td><a class="btn" href="../summer-worksheets/{answer(name)}" download aria-label="Download PDF for Unit {i} answer key"><span class="detail">Download</span> PDF</a></td>
+      </tr>''')
         path = ROOT / f'unit{i}/index.html'
         html = path.read_text()
         amount = 'four' if count == 4 else str(count)
@@ -112,6 +142,12 @@ def update_links(record):
             at = anchor.end() if anchor else html.index('<div class="card-grid">') + len('<div class="card-grid">')
             html = html[:at] + '\n' + card + html[at:]
         path.write_text(html)
+
+    directory = ROOT / 'worksheets/index.html'
+    html = replace_one(r'<div class="bundles">.*?</div>',
+                       '<div class="bundles">\n' + '\n'.join(bundles) + '\n  </div>', directory.read_text())
+    directory.write_text(replace_one(r'<tbody>.*?</tbody>',
+                                     '<tbody>\n' + '\n'.join(rows) + '\n    </tbody>', html))
 
 
 def check_url(url, expected):
@@ -136,17 +172,25 @@ def verify_assets(record):
 
 
 def verify_live(record):
+    cache = {}
     def linked(page, link):
-        html = fetch(SITE + page + '?edition=' + record['tag']).decode()
+        if page not in cache:
+            cache[page] = fetch(SITE + page + '?edition=' + record['tag']).decode()
+        html = cache[page]
         if f'href="{link}"' not in html:
             raise ValueError(f'Missing {link} on {page or "homepage"}')
+    linked('', 'worksheets/')
     for name in ASSETS:
+        linked('worksheets/', RELEASES + record['tag'] + '/' + name)
         linked('', RELEASES + record['tag'] + '/' + name)
     verify_assets(record)
     for i, (name, sha) in enumerate(record['units'].items(), 1):
         linked(f'unit{i}/', '../summer-worksheets/' + name)
-        check_url(SITE + 'summer-worksheets/' + name + '?edition=' + record['tag'], sha)
-    print('Verified both live bundles and', len(record['units']), 'individual worksheets.')
+        linked('worksheets/', f'../unit{i}/')
+        for file, checksum in [(name, sha), (answer(name), record['keys'][answer(name)])]:
+            linked('worksheets/', '../summer-worksheets/' + file)
+            check_url(SITE + 'summer-worksheets/' + file + '?edition=' + record['tag'], checksum)
+    print('Verified both live bundles and', len(record['units']), 'worksheets and their answer keys.')
 
 
 def publish_release(record, sha):
@@ -191,7 +235,8 @@ def publish(record):
     publish_release(record, sha)
     if not current():
         return
-    run('git', 'add', 'index.html', 'unit*/index.html', 'summer-worksheets/unit-*.pdf', MANIFEST)
+    run('git', 'add', 'index.html', 'unit*/index.html', 'worksheets/index.html',
+        'summer-worksheets/unit-*.pdf', 'summer-worksheets/answer-keys/unit-*-answer-key.pdf', MANIFEST)
     if run('git', 'diff', '--cached', '--name-only'):
         run('git', '-c', 'user.name=github-actions[bot]', '-c',
             'user.email=41898282+github-actions[bot]@users.noreply.github.com',
